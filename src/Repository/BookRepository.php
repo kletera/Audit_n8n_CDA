@@ -138,7 +138,7 @@ class BookRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function findTopReservedBooks(int $limit = 5):array
+    public function findTopReservedBooks(int $limit = 5): array
     {
         return $this->createQueryBuilder('b')
             ->select('b.id, b.title')
@@ -148,5 +148,17 @@ class BookRepository extends ServiceEntityRepository
             ->setMaxResults($limit)
             ->getQuery()
             ->getScalarResult();
+    }
+
+
+    public function findBooksByCategoryId(int $id): array
+    {
+        return $this->createQueryBuilder('b')
+            ->innerJoin('b.categories', 'cats')
+            ->where('cats.id = :id')
+            ->setParameter('id', $id)
+            ->orderBy('b.id')
+            ->getQuery()
+            ->getResult();
     }
 }
