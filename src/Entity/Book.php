@@ -48,6 +48,9 @@ class Book
     #[ORM\ManyToMany(targetEntity: User::class)]
     private Collection $users;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $ISBN = null;
+
     public function __construct()
     {
         $this->categories = new ArrayCollection();
@@ -164,6 +167,18 @@ class Book
     public function removeUser(User $user): static
     {
         $this->users->removeElement($user);
+
+        return $this;
+    }
+
+    public function getISBN(): ?string
+    {
+        return $this->ISBN;
+    }
+
+    public function setISBN(?string $ISBN): static
+    {
+        $this->ISBN = $ISBN;
 
         return $this;
     }
