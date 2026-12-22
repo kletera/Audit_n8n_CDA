@@ -1,7 +1,7 @@
 <?php
 namespace App\DTO;
 
-final class Enrichment
+final class BookEnrichment
 {
     public string $title;
     public ?string $author = null;
