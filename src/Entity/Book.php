@@ -2,7 +2,7 @@
 // src/Entity/Book.php
 namespace App\Entity;
 
-use App\Api\Action\SearchBooksAction;
+use App\API\Action\SearchBooksAction;
 use App\DTO\BookEnrichment;
 use App\Repository\BookRepository;
 use Doctrine\Common\Collections\ArrayCollection;
