@@ -104,7 +104,9 @@ class BookController extends AbstractController
     {
         $book = new Book();
 
-        $form = $this->createForm(BookType::class, $book);
+        $form = $this->createForm(BookType::class, $book,[
+            'allow_cover_url' => true,
+        ]);
 
         $form->handleRequest($request);
 
@@ -121,6 +123,9 @@ class BookController extends AbstractController
 
                 //Déplacer dans le dossier public/images
                 $file->move('images/', $file->getClientOriginalName());
+            }elseif ($coverUrl = $form->get('coverUrl')->getData()) {
+                //Pas de fichier : on garde l'URL proposée par l'API
+                $book->setCover($coverUrl);
             }
 
             $this->bookService->saveBook($book);
