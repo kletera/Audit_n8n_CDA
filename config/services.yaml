@@ -31,3 +31,6 @@ services:
             $processor: "@api_platform.doctrine.orm.state.persist_processor"
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+    App\Service\BookEnrichmentService:
+        arguments:
+            $n8nWebhookUrl: '%env(N8N_WEBHOOK_URL)%'
