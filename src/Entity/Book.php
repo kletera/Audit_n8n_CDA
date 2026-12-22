@@ -2,6 +2,8 @@
 // src/Entity/Book.php
 namespace App\Entity;
 
+use App\Api\Action\SearchBooksAction;
+use App\DTO\BookEnrichment;
 use App\Repository\BookRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -16,7 +18,11 @@ use ApiPlatform\Metadata\Patch;
 #[ORM\Entity(repositoryClass: BookRepository::class)]
 #[ApiResource(
     operations: [
-        new GetCollection(),
+        new GetCollection(
+            uriTemplate: '/books/search',
+            controller: SearchBooksAction::class,
+            output: BookEnrichment::class,
+        ),
         new Get(),
         new Post(),
         new Patch()
