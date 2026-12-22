@@ -1,0 +1,59 @@
+{# Propositions de l'API. Hors du <form> et sans attribut name : rien n'est soumis. #}
+{% set input_class = 'block w-full rounded-md border border-base-content/20 bg-base-200 p-2 text-base-content' %}
+{% set proposals = [
+    {name: 'title', label: 'Titre du livre', type: 'text'},
+    {name: 'resume', label: 'Résumé du livre', type: 'textarea'},
+    {name: 'author', label: 'Auteur du livre', type: 'text'},
+    {name: 'publishAt', label: 'Date de publication', type: 'date'},
+    {name: 'cover', label: 'Couverture (URL)', type: 'text'},
+] %}
+
+<aside aria-labelledby="enrichment-heading">
+    <h2 id="enrichment-heading" class="text-lg font-semibold">Propositions de l’API</h2>
+
+    <p data-book-enrichment-target="error" role="alert" hidden
+       class="mt-3 rounded-md border-s-4 border-red-600 bg-red-50 px-4 py-3 text-sm text-red-950"></p>
+    <p data-book-enrichment-target="info" role="status" hidden
+       class="mt-3 rounded-md border-s-4 border-sky-600 bg-sky-50 px-4 py-3 text-sm text-sky-950"></p>
+
+    <div data-book-enrichment-target="results" hidden>
+        <div class="mt-3 flex items-center gap-3">
+            <button type="button" class="btn" data-book-enrichment-target="previous"
+                    data-action="book-enrichment#previous">Précédent</button>
+            <span data-book-enrichment-target="counter" aria-live="polite"></span>
+            <button type="button" class="btn" data-book-enrichment-target="next"
+                    data-action="book-enrichment#next">Suivant</button>
+        </div>
+
+        {% for proposal in proposals %}
+            {% set id = 'enrichment_' ~ proposal.name %}
+            <div class="mt-4">
+                <label for="{{ id }}">{{ proposal.label }}</label>
+                <div class="mt-1 flex items-start gap-2">
+                    <button type="button" class="btn shrink-0 whitespace-nowrap" data-name="{{ proposal.name }}"
+                            aria-label="Appliquer : {{ proposal.label }}"
+                            data-book-enrichment-target="applyButton"
+                            data-action="book-enrichment#apply">← Appliquer</button>
+                    {% if proposal.type == 'textarea' %}
+                        <textarea id="{{ id }}" rows="6" readonly class="{{ input_class }}"
+                                  data-name="{{ proposal.name }}"
+                                  data-book-enrichment-target="proposal"></textarea>
+                    {% else %}
+                        <input id="{{ id }}" type="{{ proposal.type }}" readonly class="{{ input_class }}"
+                               data-name="{{ proposal.name }}"
+                               data-book-enrichment-target="proposal">
+                    {% endif %}
+                </div>
+                {% if proposal.name == 'publishAt' %}
+                    <p data-book-enrichment-target="dateHint" hidden class="mt-1 text-sm">
+                        Seule l’année est peut-être connue : vérifiez le jour et le mois.
+                    </p>
+                {% elseif proposal.name == 'cover' %}
+                    <img data-book-enrichment-target="coverPreview" hidden alt="Aperçu de la couverture proposée"
+                         data-action="load->book-enrichment#coverLoaded"
+                         referrerpolicy="no-referrer" class="mt-2 max-h-48">
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</aside>

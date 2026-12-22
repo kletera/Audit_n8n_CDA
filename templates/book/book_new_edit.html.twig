@@ -3,51 +3,68 @@
 
 {% block title %}Ajouter un livre{% endblock %}
 {% block body %}
-
+{# Le champ coverUrl n'existe qu'à la création : pas de recherche API en édition. #}
+{% set with_enrichment = form.coverUrl is defined %}
 <h1>Ajouter un Livre</h1>
-<div data-controller="book-autocomplete" data-book-autocomplete-url-value="/api/books/search">
-    {{ form_start(form) }}
+<div{% if with_enrichment %} class="grid items-start gap-8 lg:grid-cols-2" data-controller="book-enrichment" data-book-enrichment-url-value="{{ app.request.baseUrl }}/api/books/search"{% endif %}><div>
+{{ form_start(form) }}
+    {{ form_errors(form) }}
 
-        {{ form_label(form.title) }}
-        <div data-book-autocomplete-target="title">{{ form_widget(form.title) }}</div>
-        {{ form_errors(form.title) }}
+    {{ form_label(form.title) }}
+    <div data-book-enrichment-target="field" data-name="title" data-label="Titre du livre" data-max="100" data-action="input->book-enrichment#checkLength">{{ form_widget(form.title) }}</div>
+    <p data-book-enrichment-target="warning" data-name="title" role="status" hidden class="text-sm text-red-700"></p>
+    {{ form_errors(form.title) }}
 
-        {{ form_label(form.author) }}
-        <div data-book-autocomplete-target="author">{{ form_widget(form.author) }}</div>
-        {{ form_errors(form.author) }}
+    {{ form_label(form.resume) }}
+    <div data-book-enrichment-target="field" data-name="resume" data-label="Résumé du livre" data-max="255" data-action="input->book-enrichment#checkLength">{{ form_widget(form.resume) }}</div>
+    <p data-book-enrichment-target="warning" data-name="resume" role="status" hidden class="text-sm text-red-700"></p>
+    {{ form_errors(form.resume) }}
 
-        <div class="mb-3 mt-3">
-            <button type="button" class="btn" data-book-autocomplete-target="button" data-action="book-autocomplete#complete">Compléter automatiquement</button>
-            <span role="status" data-book-autocomplete-target="status"></span>
+    {{ form_label(form.author) }}
+    <div data-book-enrichment-target="field" data-name="author" data-label="Auteur du livre" data-max="50" data-action="input->book-enrichment#checkLength">{{ form_widget(form.author) }}</div>
+    <p data-book-enrichment-target="warning" data-name="author" role="status" hidden class="text-sm text-red-700"></p>
+    {{ form_errors(form.author) }}
+
+    {{ form_label(form.publishAt) }}
+    <div data-book-enrichment-target="field" data-name="publishAt" data-label="Date de publication">{{ form_widget(form.publishAt) }}</div>
+    {{ form_errors(form.publishAt) }}
+
+    {{ form_row(form.categories, {
+        label: 'Catégories',
+        label_attr: {class: 'font-medium'},
+        row_attr: {class: 'mt-4 grid max-w-md gap-2'},
+        attr: {
+            size: 4,
+            class: 'block w-full appearance-auto rounded-md border border-base-content/20 bg-base-100 p-2 text-base-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+        }
+    }) }}
+    {{ form_errors(form.categories) }}
+
+    {{ form_label(form.cover) }}
+    <div data-book-enrichment-target="field" data-name="cover" data-label="Couverture" data-action="change->book-enrichment#coverFileChanged">{{ form_widget(form.cover) }}</div>
+    {{ form_errors(form.cover) }}
+    {% if with_enrichment %}
+        <div data-book-enrichment-target="field" data-name="coverUrl">{{ form_widget(form.coverUrl) }}</div>
+        <div data-book-enrichment-target="coverChoice" hidden class="mt-2 text-sm">
+            <p>Couverture de l’API : <span data-book-enrichment-target="coverChoiceUrl" class="break-all"></span></p>
+            <button type="button" class="btn mt-1" data-action="book-enrichment#removeCoverUrl">Retirer cette couverture</button>
         </div>
+        {{ form_errors(form.coverUrl) }}
+    {% endif %}
 
-        {{ form_label(form.resume) }}
-        <div data-book-autocomplete-target="resume">{{ form_widget(form.resume) }}</div>
-        {{ form_errors(form.resume) }}
+    <div class="flex items-center gap-2">
+        {{ form_widget(form.save) }}
+        {% if with_enrichment %}
+            <button type="button" class="btn mt-2" data-book-enrichment-target="searchButton" data-action="book-enrichment#search">Requête API</button>
+        {% endif %}
+    </div>
 
-        {{ form_label(form.publishAt) }}
-        <div data-book-autocomplete-target="publishAt">{{ form_widget(form.publishAt) }}</div>
-        {{ form_errors(form.publishAt) }}
-
-        {{ form_row(form.categories, {
-            label: 'Catégories',
-            label_attr: {class: 'font-medium'},
-            row_attr: {class: 'mt-4 grid max-w-md gap-2'},
-            attr: {
-                size: 4,
-                class: 'block w-full appearance-auto rounded-md border border-base-content/20 bg-base-100 p-2 text-base-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
-            }
-        }) }}
-        {{ form_errors(form.categories) }}
-        
-        {{ form_label(form.cover) }}
-        <div data-book-autocomplete-target="cover">{{ form_widget(form.cover) }}</div>
-        {{ form_errors(form.cover) }}
-
-        
-
-        {{ form_rest(form) }}
-    {{ form_end(form) }}
+    {{ form_rest(form) }}
+{{ form_end(form) }}
+</div>
+{% if with_enrichment %}
+    {{ include('components/EnrichmentPanel.html.twig') }}
+{% endif %}
 </div>
 <twig:Toast/>
 {% endblock %}
